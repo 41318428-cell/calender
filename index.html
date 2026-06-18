@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>佳句與影像時鐘日曆</title>
+    <style>
+        /* 基本樣式重設 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 5. 背景深灰色 */
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Noto Sans TC', sans-serif;
+            background-color: #2c3e50;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        /* 左右雙區塊主容器 */
+        .container {
+            display: flex;
+            width: 90%;
+            max-width: 1000px;
+            height: 550px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        /* 左邊區塊：深棕色背景 */
+        .left-panel {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background-color: #4a3525;
+            color: #f5f5f5;
+        }
+
+        .quote-title {
+            font-size: 1.2rem;
+            color: #d4b296;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .quote-text {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            color: #ffffff;
+            font-weight: 500;
+            transition: opacity 0.5s ease;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* 右邊區塊：改為垂直平分，用來包容時鐘與日曆各自的背景 */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #fcf8e3; /* 基礎淺黃色底 */
+        }
+
+        /* 時鐘區域：加上淡化的天空雲圖 (cloud.jpg) */
+        .clock-section {
+            flex: 6; /* 佔較大比例放時鐘 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* 使用半透明白色遮罩淡化背景圖 */
+            background-image: linear-gradient(rgba(252, 248, 227, 0.75), rgba(252, 248, 227, 0.75)), url('cloud.jpg');
+            background-size: cover;
+            background-position: center;
+            border-bottom: 2px dashed rgba(74, 53, 37, 0.15); /* 微妙的分隔線 */
+            padding-top: 20px;
+        }
+
+        /* 日曆區域：加上淡化的風景圖片 (beauty.jpg) */
+        .calendar-section {
+            flex: 4; /* 佔較小比例放日曆 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* 使用半透明白色遮罩淡化背景圖 */
+            background-image: linear-gradient(rgba(252, 248, 227, 0.8), rgba(252, 248, 227, 0.8)), url('beauty.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* 傳統時鐘外觀 */
+        .clock {
+            width: 220px;
+            height: 220px;
+            border: 8px solid #4a3525;
+            border-radius: 50%;
+            position: relative;
+            background: rgba(255, 255, 255, 0.9); /* 讓時鐘本身帶有微透白，更清晰 */
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1), 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        /* 時鐘中心點 */
+        .clock::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: #e74c3c;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        /* 時鐘數字 */
+        .number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #4a3525;
+            padding: 5px;
+        }
+        .n1  { transform: rotate(30deg);  } .n1  span { display: inline-block; transform: rotate(-30deg);  }
+        .n2  { transform: rotate(60deg);  } .n2  span { display: inline-block; transform: rotate(-60deg);  }
+        .n3  { transform: rotate(90deg);  } .n3  span { display: inline-block; transform: rotate(-90deg);  }
+        .n4  { transform: rotate(120deg); } .n4  span { display: inline-block; transform: rotate(-120deg); }
+        .n5  { transform: rotate(150deg); } .n5  span { display: inline-block; transform: rotate(-150deg); }
+        .n6  { transform: rotate(180deg); } .n6  span { display: inline-block; transform: rotate(-180deg); }
+        .n7  { transform: rotate(210deg); } .n7  span { display: inline-block; transform: rotate(-210deg); }
+        .n8  { transform: rotate(240deg); } .n8  span { display: inline-block; transform: rotate(-240deg); }
+        .n9  { transform: rotate(270deg); } .n9  span { display: inline-block; transform: rotate(-270deg); }
+        .n10 { transform: rotate(300deg); } .n10 span { display: inline-block; transform: rotate(-300deg); }
+        .n11 { transform: rotate(330deg); } .n11 span { display: inline-block; transform: rotate(-330deg); }
+        .n12 { transform: rotate(0deg);   } .n12 span { display: inline-block; transform: rotate(0deg);    }
+
+        /* 時鐘指針 */
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            background: #2c3e50;
+            border-radius: 4px;
+            z-index: 5;
+        }
+
+        .hour-hand { width: 6px; height: 55px; margin-left: -3px; }
+        .minute-hand { width: 4px; height: 75px; margin-left: -2px; background: #7f8c8d; }
+        .second-hand { width: 2px; height: 85px; margin-left: -1px; background: #e74c3c; }
+
+        /* 日曆文字外觀 */
+        .calendar {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.4); /* 增加輕微半透明底色以提升易讀性 */
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .cal-date {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4a3525;
+            margin-bottom: 5px;
+        }
+
+        .cal-day {
+            font-size: 1.1rem;
+            color: #b85c38;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="left-panel">
+            <div class="quote-title">✦ 每分隨選佳句 ✦</div>
+            <div class="quote-text" id="quote-display">正在載入佳句...</div>
+        </div>
+
+        <div class="right-panel">
+            <div class="clock-section">
+                <div class="clock">
+                    <div class="number n1"><span>1</span></div>
+                    <div class="number n2"><span>2</span></div>
+                    <div class="number n3"><span>3</span></div>
+                    <div class="number n4"><span>4</span></div>
+                    <div class="number n5"><span>5</span></div>
+                    <div class="number n6"><span>6</span></div>
+                    <div class="number n7"><span>7</span></div>
+                    <div class="number n8"><span>8</span></div>
+                    <div class="number n9"><span>9</span></div>
+                    <div class="number n10"><span>10</span></div>
+                    <div class="number n11"><span>11</span></div>
+                    <div class="number n12"><span>12</span></div>
+
+                    <div class="hand hour-hand" id="hour"></div>
+                    <div class="hand minute-hand" id="minute"></div>
+                    <div class="hand second-hand" id="second"></div>
+                </div>
+            </div>
+
+            <div class="calendar-section">
+                <div class="calendar">
+                    <div class="cal-date" id="cal-date">2026 年 1 月 1 日</div>
+                    <div class="cal-day" id="cal-day">星期四</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 100 句經典中文佳句庫
+        const quotes = [
+            "生命不是活給別人看的，生命是活給自己看的。", "知人者智，自知者明。勝人者有力，自勝者強。",
+            "大方無隅，大器晚成，大音希聲，大象無形。", "千里之行，始於足下。",
+            "精誠所至，金石為開。", "當你真心渴望某樣東西時，整個宇宙都會聯合起來幫助你。",
+            "生活不是等待暴風雨過去，而是學會在雨中跳舞。", "不忘初心，方得始終。",
+            "成功的秘訣，在於對目標的不懈追求。", "凡事皆有定期，天下萬務都有定時。",
+            "幸福不是擁有的多，而是計較的少。", "昨日已成歷史，明日尚是秘密，今日則是恩賜。",
+            "你若盛開，蝴蝶自來；你若精彩，天自安排。", "走自己的路，讓別人去說吧。",
+            "世界上最寬闊的是海洋，比海洋更寬闊的是天空，比天空更寬闊的是人的胸懷。", "天生我材必有用，千金散盡還復來。",
+            "即使慢，馳而不息，縱令落後，亦有屢進，如瞻彼岸。", "人生的價值，即以其人對於當代所做的工作為尺度。",
+            "路漫漫其修遠兮，吾將上下而求索。", "追隨心靈的想法，哪怕這條路充滿荊棘。",
+            "逆境是磨練意志的熔爐。", "卓越不是一個行為，而是一個習慣。",
+            "最黑暗的夜晚，才能看見最閃亮的星星。", "唯有不斷超越自己，才是真正的強者。",
+            "機遇總是留給有準備的人。", "行動是治癒恐懼的良藥。",
+            "不要為打翻的牛奶哭泣，專注於接下來的步伐。", "歲月靜好，負重前行。",
+            "每一次努力，都是在為未來的成功做鋪墊。", "既然選擇了遠方，便只顧風雨兼程。",
+            "山不解釋自己的高度，並不影響它聳入雲端。", "大海不解釋自己的深度，並不影響它容納百川。",
+            "生如夏花之絢爛，死如秋葉之靜美。", "只要心態是晴朗的，人生就沒有雨天。",
+            "不要等待機會，而要創造機會。", "在進步的路上，最慢的步伐也是前進。",
+            "心之所向，素履以往。", "認清生活的真相後依然熱愛生活，才是真正的英雄主義。",
+            "有些路很遠，走下去會很累，可是不走，會後悔。", "光芒總會照進裂縫中，那是希望的開始。",
+            "永遠要像向日葵一樣，面向陽光努力生長。", "世上無難事，只怕有心人。",
+            "用放大鏡看別人的優點，用顯微鏡看自己的缺點。", "不飛則已，一飛沖天；不鳴則已，一鳴驚人。",
+            "命運如同手中的掌紋，無論多曲折，終掌握在自己手中。", "人因為夢想而偉大。",
+            "再長的路，一步步也能走完；再短的路，不邁開雙腳也無法到達。", "含淚播種的人，一定能含笑收穫。",
+            "每一個不曾起舞的日子，都是對生命的辜負。", "不要因為走得太遠，而忘記了為什麼出發。",
+            "誠實是最好的策略。", "時間是篩選真理的唯一標準。",
+            "如果你想走到高處，就要用自己的雙腿爬上去。", "智者創造機會，強者把握機會，弱者等待機會。",
+            "沒有人能回到過去重新開始，但誰都可以從現在開始書寫結局。", "堅韌是成功的核心要素。",
+            "微笑是世界上最美麗的語言。", "心態決定高度，細節決定成敗。",
+            "將來的你，一定會感謝現在拼命的自己。", "活在當下，便是最好的修行。",
+            "與其抱怨黑暗，不如點亮蠟燭。", "在絕望中尋找希望，人生終將輝煌。",
+            "滴水穿石，非一日之功。", "只有經歷過地獄般的折磨，才有征服天堂的力量。",
+            "成功的起點是堅定的信念。", "熱愛你所做的事，做你所熱愛的事。",
+            "知足常樂，便是人間好時節。", "善待他人，就是溫柔對待自己。",
+            "博學之，審問之，慎思之，明辨之，篤行之。", "青，取之於藍而青於藍。",
+            "玉不琢，不成器；人不學，不知義。", "學而不思則罔，思而不學則殆。",
+            "少壯不努力，老大徒傷悲。", "溫故而知新，可以為師矣。",
+            "讀萬卷書，行萬里路。", "三人行，必有我師焉。",
+            "敏而好學，不恥下問。", "己所不欲，勿施於人。",
+            "良藥苦口利於病，忠言逆耳利於行。", "冰凍三尺，非一日之寒。",
+            "欲窮千里目，更上一層樓。", "沉舟側畔千帆過，病樹前頭萬木春。",
+            "兩岸猿聲啼不住，輕舟已過萬重山。", "會當凌絕頂，一覽眾山小。",
+            "問渠那得清如許？為有源頭活水來。", "竹密不妨流水過，山高豈礙白雲飛。",
+            "人生天地間，忽如遠行客。", "但願人長久，千里共嬋娟。",
+            "海記憶體知己，天涯若比鄰。", "山重水複疑無路，柳暗花明又一村。",
+            "春蠶到死絲方盡，蠟炬成灰淚始乾。", "不畏浮雲遮望眼，自緣身在最高層。",
+            "居安思危，思則有備，有備無患。", "落紅不是無情物，化作春泥更護花。",
+            "天行健，君子以自強不息；地勢坤，君子以厚德載物。", "紙上得來終覺淺，絕知此事要躬行。",
+            "近水樓台先得月，向陽花木易為春。", "採得百花成蜜後，為誰辛苦為誰甜。",
+            "隨風潛入夜，潤物細無聲。", "千淘萬漉雖辛苦，吹盡狂沙始到金。"
+        ];
+
+        // 佳句更換
+        function changeQuote() {
+            const quoteElement = document.getElementById('quote-display');
+            quoteElement.style.opacity = 0;
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * quotes.length);
+                quoteElement.innerText = quotes[randomIndex];
+                quoteElement.style.opacity = 1;
+            }, 500);
+        }
+
+        // 時鐘與日曆更新
+        function updateClockAndCalendar() {
+            const now = new Date();
+            const seconds = now.getSeconds();
+            const minutes = now.getMinutes();
+            const hours = now.getHours();
+
+            const secondDeg = (seconds / 60) * 360;
+            const minuteDeg = (minutes / 60) * 360 + (seconds / 60) * 6;
+            const hourDeg = ((hours % 12) / 12) * 360 + (minutes / 60) * 30;
+
+            document.getElementById('second').style.transform = `rotate(${secondDeg}deg)`;
+            document.getElementById('minute').style.transform = `rotate(${minuteDeg}deg)`;
+            document.getElementById('hour').style.transform = `rotate(${hourDeg}deg)`;
+
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const date = now.getDate();
+            const dayNames = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+            document.getElementById('cal-date').innerText = `${year} 年 ${month} 月 ${date} 日`;
+            document.getElementById('cal-day').innerText = dayNames[now.getDay()];
+        }
+
+        // 初始化
+        changeQuote();
+        updateClockAndCalendar();
+        setInterval(updateClockAndCalendar, 1000);
+        setInterval(changeQuote, 60000);
+    </script>
+</body>
+</html>
